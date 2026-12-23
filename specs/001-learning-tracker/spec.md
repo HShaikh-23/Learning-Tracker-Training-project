@@ -15,6 +15,11 @@
 - Q: How should whole-percent completion values be rounded when the result falls exactly
   halfway between integers? → A: Round half away from zero.
 
+### Session 2026-12-24
+
+- Q: What cohort should be used to assess the 95% first-attempt criterion? → A: At least
+  20 intended users, with at least 95% succeeding.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Manage Learners (Priority: P1)
@@ -134,8 +139,10 @@ that is calculated with today's UTC date.
   under 2 minutes.
 - **SC-002**: For 100% of test cases with known course statuses and UTC due dates, the computed
   `% complete` and overdue count match the specified rules.
-- **SC-003**: 95% of users can create a learner, add a course, change the course status, and
-  locate the updated summary on their first attempt.
+- **SC-003**: In an evaluation of at least 20 intended users who have not previously used
+  the application, at least 95% complete learner creation, course creation, a course status
+  change, and summary retrieval on their first attempt without assistance. Record the
+  sample size and success count; for 20 participants at least 19 must succeed.
 - **SC-004**: A learner with 1,000 courses returns summary values without incorrect, duplicate,
   or missing course counts.
 - **SC-005**: At least 90% of acceptance scenarios are directly verifiable through automated

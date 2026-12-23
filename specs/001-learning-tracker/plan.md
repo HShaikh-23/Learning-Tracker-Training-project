@@ -50,14 +50,16 @@ CRUD and per-learner summaries; 1,000-course correctness fixture.
 | Principle | Pre-design | Post-design |
 |-----------|------------|-------------|
 | Spec before code | PASS: numbered requirements and clarification session exist; no implementation in this phase. | PASS: deliverables are limited to planning; implementation follows tasks and analysis. |
-| Layered architecture | EXCEPTION: stated dependency arrows conflict with conventional inward project references; user chose the exception below. | PASS WITH DOCUMENTED EXCEPTION: business calculations remain in framework-independent Domain; endpoints contain no business logic. |
+| Layered architecture | BLOCKED: the prior inward project references conflict with the constitution's stated direction. | BLOCKED: the composition-root design below avoids reverse references among the four named layers, but the constitution does not explicitly define a separate composition root. Resolve that governance question and re-run analysis before implementation. |
 | Typed contracts | PASS: authoritative OpenAPI and generated strict TypeScript client planned. | PASS: [OpenAPI](./contracts/openapi.yaml) is the source of truth; contract conformance and client generation are gates. |
 | Simplicity and scope | PASS: mandated stack and no-auth scope retained. | PASS: no extra account, notification, or tenancy features; dependencies justified above. |
 | Testable by default | PASS: unit, endpoint, frontend, build, and test gates planned. | PASS: domain boundaries, all HTTP operations, UI flows, and required build/test commands are included below. |
 
-These are design gates, not claims that code has already passed tests. The documented
-architecture exception must be reviewed in the feature plan and pull request. The
-unsupported runtime risk remains open and does not change the explicitly requested target.
+These are design gates, not claims that code has already passed tests. The composition
+root is a candidate, not an approved exception or a claim of constitutional compliance.
+Implementation remains blocked until its placement is resolved under the unchanged
+constitution. The unsupported runtime risk remains open and does not change the
+explicitly requested target.
 
 ## Project Structure
 
@@ -84,7 +86,8 @@ backend/
 │   ├── LearningTracker.Domain/
 │   ├── LearningTracker.Application/
 │   ├── LearningTracker.Infrastructure/
-│   └── LearningTracker.Api/
+│   ├── LearningTracker.Api/
+│   └── LearningTracker.Host/  # Proposed composition root and executable
 └── tests/
     ├── LearningTracker.Domain.Tests/
     └── LearningTracker.Api.Tests/
@@ -96,22 +99,32 @@ frontend/
 └── tests/
 ```
 
-**Structure Decision**: Separate backend projects and frontend retain clear domain,
-application, persistence, HTTP, and presentation boundaries. Actual project references
-are described in Complexity Tracking, not implied by the directory order.
+**Structure Decision**: The candidate keeps the four named layers separately compiled,
+with no references between them, and gives Domain no project or framework references.
+Api defines transport-facing ports; Application defines use-case, domain-operation and
+persistence ports using framework-independent types; Infrastructure provides EF Core
+operations over its own persistence records. A separate Host executable references all
+four projects and supplies adapters between their ports and types. API endpoints call
+ports only; application services orchestrate via ports; domain rules and summary
+calculations remain in Domain. Host adapters map and delegate without business rules.
+The host provides dependency injection, configuration and the injectable UTC clock.
+
+The host's references must be assessed against the constitution's strict layer direction
+before this candidate can be considered compliant. Do not treat the absence of reverse
+references *among the four named projects* as proof that an extra host is permitted.
 
 ## Numbered Phases
 
 ### Phase 0: Research
 
-Complete: [research.md](./research.md) records framework support, contract-first
-generation, UTC dates, testing, and the dependency-direction exception.
+[research.md](./research.md) records framework support, contract-first generation,
+UTC dates, testing, and the unresolved composition-root question.
 
 ### Phase 1: Design and Contracts
 
-Complete: [data-model.md](./data-model.md), [OpenAPI contract](./contracts/openapi.yaml),
-and [quickstart.md](./quickstart.md) define persistence invariants, behavior, interface,
-and future validation. Re-evaluate the constitution gates above after design.
+[data-model.md](./data-model.md), [OpenAPI contract](./contracts/openapi.yaml), and
+[quickstart.md](./quickstart.md) define persistence invariants, behavior, interface,
+and future validation. The architecture gate above remains blocked.
 
 ### Phase 2: Implementation Preparation
 
@@ -128,6 +141,8 @@ delete cascade, and no-auth access.
 
 ## Complexity Tracking
 
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| Constitution II literally states project dependency direction `Domain → Application → Infrastructure → Api`. The user selected conventional inward references on 2026-12-23. | Keep Domain framework-independent while the API invokes application use cases: Application references Domain; Infrastructure references Application and Domain; Api references Application and Infrastructure for composition. Domain references no other project. | Literal outward project references prevent straightforward API-to-domain orchestration without extra inversion/composition machinery and transitively entangle the domain with infrastructure. |
+No exception is asserted. The proposed Host adds composition machinery to connect
+independently compiled layers; whether that extra project conforms to the constitution
+is unresolved. A literal chain of references would transitively expose framework
+dependencies to Domain, while inward references were flagged as a constitution
+violation. Resolve the question before implementation rather than waiving the gate.

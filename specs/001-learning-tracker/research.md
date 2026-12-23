@@ -17,15 +17,20 @@ Source: [Microsoft .NET support policy](https://dotnet.microsoft.com/en-us/platf
 
 ## Layer dependencies
 
-**Decision**: Use inward project references: Application → Domain; Infrastructure →
-Application and Domain; Api → Application and Infrastructure. The user chose this
-documented exception to the literal arrows in constitution II.
+**Candidate**: Keep the four named layer projects independent of one another, and use
+a separate Host executable to connect their ports through adapters. Domain has no
+project or framework references. Application services use injected domain and
+persistence ports; Host performs type mapping and dependency registration.
 
-**Rationale**: Domain stays framework-independent, while the API can compose persistence
-and invoke use cases without placing business rules in endpoints.
+**Rationale**: No named layer references a layer in the prohibited reverse direction,
+while Domain remains framework-independent and endpoints contain no business rules.
+However, the constitution does not explicitly address a Host project that references all
+four layers. Api-owned ports are implemented by Host adapters, which invoke Application
+services. Its acceptability remains an unresolved governance gate, not a proven pass.
 
-**Alternatives considered**: Literal outward references would require extra inversion
-and composition machinery and would couple domain to outward layers.
+**Alternatives considered**: Inward references were rejected by analysis as conflicting
+with the constitution. A literal reference chain would transitively connect Domain to
+ASP.NET Core and EF Core, conflicting with its framework-independence requirement.
 
 ## Contract and generated client
 

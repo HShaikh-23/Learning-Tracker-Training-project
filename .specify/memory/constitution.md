@@ -1,3 +1,12 @@
+<!--
+Sync Impact Report:
+- Version change: 1.0.0 -> 2.0.0
+- Modified principles: II. Layered .NET Architecture (dependency rules redefined)
+- Added sections: none
+- Removed sections: none
+- Deferred TODOs: none
+-->
+
 # Learning Tracker Constitution
 
 ## Core Principles
@@ -9,12 +18,21 @@ complete. Code that cannot be traced to a numbered functional requirement (FR-##
 out of scope and is removed, not kept "for later."
 
 ### II. Layered .NET Architecture
-The solution maintains a strict, one-way dependency direction:
-`Domain` → `Application` → `Infrastructure` → `Api`, with `Tests` referencing any layer.
-`Domain` contains entities and business rules only and references no framework.
-`Api` endpoints contain no business logic; all summary calculations (% complete,
-overdue count) live in `Domain` and are unit-tested there. Cross-layer dependencies
-that point backwards are rejected.
+`Domain`, `Application`, `Infrastructure`, and `Api` MUST be separate projects and
+MUST NOT reference one another. `Domain` MUST contain entities and business rules only,
+MUST NOT reference any other project, and MUST NOT reference application frameworks
+such as ASP.NET Core or EF Core.
+
+A separate `Host` project MUST compose the four layers and MAY reference each of them.
+It MUST limit its responsibilities to application startup, configuration, dependency
+registration, clock provision, and adapters that map and delegate between layer-owned
+ports and types. `Host` adapters and `Api` endpoints MUST NOT contain business logic.
+Application services MUST orchestrate through framework-independent ports; summary
+calculations (% complete and overdue count) MUST live in `Domain` and have unit tests.
+Test projects MAY reference any layer or `Host`.
+
+These boundaries prevent framework coupling in `Domain` while allowing the application
+to compose independently compiled layers.
 
 ### III. Typed Contracts End-to-End
 The API is contract-first. A single OpenAPI document is the source of truth for every
@@ -69,7 +87,8 @@ redefined principle, MINOR for a new principle or section, PATCH for clarificati
 a dated entry in the Version History. All feature plans and pull requests must verify
 compliance with the principles above before merge.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-23
+**Version**: 2.0.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-24
 
 ### Version History
+- 2.0.0 (2026-12-24): Redefined layer dependencies and authorized a separate composition host.
 - 1.0.0 (2026-12-23): Initial ratification for the Learning Tracker greenfield mini app.

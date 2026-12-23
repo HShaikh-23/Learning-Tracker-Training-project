@@ -3,6 +3,8 @@
 This guide describes the intended implemented application; the source projects and
 commands below do not exist yet. See [data model](./data-model.md) and
 [OpenAPI contract](./contracts/openapi.yaml) for rules and payloads.
+The proposed Host project is conditional on resolving the architecture gate in
+[plan.md](./plan.md); do not start implementation while that gate is blocked.
 
 ## Prerequisites
 
@@ -20,12 +22,12 @@ From the repository root, after implementation and lockfiles/tool manifest exist
 ```powershell
 dotnet restore .\backend\LearningTracker.sln
 dotnet tool restore
-dotnet ef database update --project .\backend\src\LearningTracker.Infrastructure --startup-project .\backend\src\LearningTracker.Api
+dotnet ef database update --project .\backend\src\LearningTracker.Infrastructure --startup-project .\backend\src\LearningTracker.Host
 Push-Location .\frontend
 npm ci
 npm run generate:client
 Pop-Location
-dotnet run --project .\backend\src\LearningTracker.Api -- --urls http://127.0.0.1:5000
+dotnet run --project .\backend\src\LearningTracker.Host -- --urls http://127.0.0.1:5000
 ```
 
 In a second terminal:
@@ -69,4 +71,7 @@ Backend tests must cover every HTTP operation and the SQLite migration.
 4. Delete the learner and confirm the learner and associated courses are unavailable.
 5. Automated tests use an injected UTC clock to cover midnight, exact-half rounding
    (1 of 8 = 13%), an empty learner, and a 1,000-course fixture. Execute the specified
-   timed usability and first-attempt checks for SC-001 and SC-003 separately.
+   timed usability and first-attempt checks for SC-001 and SC-003 separately. For SC-003,
+   recruit at least 20 intended users who have not previously used the application;
+   record unassisted first-attempt successes and the sample size. At least 95% must
+   succeed (19 of 20 for a sample of 20). Report this as a sample result.
