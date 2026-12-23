@@ -1,0 +1,326 @@
+openapi: 3.0.3
+info:
+  title: Learning Tracker API
+  version: 1.0.0
+  description: >-
+    Contract-first local learner and course tracking. No authentication is required.
+    All dates are UTC calendar dates, not local-time instants.
+servers:
+  - url: /api
+paths:
+  /learners:
+    get:
+      operationId: listLearners
+      summary: List learners
+      responses:
+        '200':
+          description: Learners; an empty list when none exist.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Learner'
+    post:
+      operationId: createLearner
+      summary: Create a learner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LearnerInput'
+      responses:
+        '201':
+          description: Learner created.
+          headers:
+            Location:
+              description: Relative URL of the created learner.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Learner'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/DuplicateEmail'
+  /learners/{learnerId}:
+    parameters:
+      - $ref: '#/components/parameters/LearnerId'
+    get:
+      operationId: getLearner
+      summary: Retrieve a learner
+      responses:
+        '200':
+          description: Learner found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Learner'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateLearner
+      summary: Replace a learner's name and email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LearnerInput'
+      responses:
+        '200':
+          description: Learner updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Learner'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/DuplicateEmail'
+    delete:
+      operationId: deleteLearner
+      summary: Delete a learner and associated courses
+      responses:
+        '204':
+          description: Learner and associated courses deleted.
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /learners/{learnerId}/courses:
+    parameters:
+      - $ref: '#/components/parameters/LearnerId'
+    get:
+      operationId: listCourses
+      summary: List a learner's courses
+      responses:
+        '200':
+          description: Courses; an empty list when the learner has none.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Course'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createCourse
+      summary: Create a course for a learner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourseInput'
+      responses:
+        '201':
+          description: Course created.
+          headers:
+            Location:
+              description: Relative URL of the created course.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /learners/{learnerId}/courses/{courseId}:
+    parameters:
+      - $ref: '#/components/parameters/LearnerId'
+      - $ref: '#/components/parameters/CourseId'
+    get:
+      operationId: getCourse
+      summary: Retrieve a learner's course
+      responses:
+        '200':
+          description: Course found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateCourse
+      summary: Replace a course's title, status, and due date
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourseInput'
+      responses:
+        '200':
+          description: Course updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteCourse
+      summary: Delete a course
+      responses:
+        '204':
+          description: Course deleted.
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /learners/{learnerId}/summary:
+    parameters:
+      - $ref: '#/components/parameters/LearnerId'
+    get:
+      operationId: getLearnerSummary
+      summary: Retrieve calculated learner progress
+      description: >-
+        Complete percentage is rounded to the nearest whole number, with exact
+        halves away from zero. Overdue means not Completed and dueDate strictly
+        before today's UTC date. Both values are zero for no courses.
+      responses:
+        '200':
+          description: Calculated summary.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearnerSummary'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  parameters:
+    LearnerId:
+      name: learnerId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    CourseId:
+      name: courseId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    BadRequest:
+      description: Invalid input, including a missing required field.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: Learner or course not found, including a course belonging to another learner.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    DuplicateEmail:
+      description: Another learner already has the normalized email.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    LearnerInput:
+      type: object
+      additionalProperties: false
+      required: [name, email]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: Required and nonempty after trimming.
+        email:
+          type: string
+          format: email
+          minLength: 1
+          description: >-
+            Required and valid after trimming; uniqueness ignores case and
+            surrounding whitespace.
+    Learner:
+      type: object
+      additionalProperties: false
+      required: [id, name, email]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+        email:
+          type: string
+          format: email
+    CourseInput:
+      type: object
+      additionalProperties: false
+      required: [title, status, dueDate]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          description: Required and nonempty after trimming.
+        status:
+          type: string
+          enum: [NotStarted, InProgress, Completed]
+        dueDate:
+          type: string
+          format: date
+          description: UTC calendar date in YYYY-MM-DD format.
+    Course:
+      type: object
+      additionalProperties: false
+      required: [id, learnerId, title, status, dueDate]
+      properties:
+        id:
+          type: string
+          format: uuid
+        learnerId:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+        status:
+          type: string
+          enum: [NotStarted, InProgress, Completed]
+        dueDate:
+          type: string
+          format: date
+    LearnerSummary:
+      type: object
+      required: [learnerId, percentComplete, overdueCount]
+      properties:
+        learnerId:
+          type: string
+          format: uuid
+        percentComplete:
+          type: integer
+          minimum: 0
+          maximum: 100
+        overdueCount:
+          type: integer
+          minimum: 0
+    Problem:
+      type: object
+      required: [title, status]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
