@@ -1,15 +1,16 @@
 # Phase 1 Quickstart: Future Implementation Validation
 
-This guide describes the intended implemented application; the source projects and
-commands below do not exist yet. See [data model](./data-model.md) and
+This guide describes the intended completed application. The Phase 1 scaffold exists;
+the migrations, endpoints, and full frontend workflows below remain future tasks.
+See [data model](./data-model.md) and
 [OpenAPI contract](./contracts/openapi.yaml) for rules and payloads.
-The proposed Host project is conditional on resolving the architecture gate in
-[plan.md](./plan.md); do not start implementation while that gate is blocked.
+The Host composition root follows constitution v2.0.0. Verify the required feature
+branch and pass `/speckit-analyze` before starting implementation.
 
 ## Prerequisites
 
-- .NET 8 SDK and a supported Node.js/npm release compatible with the selected frontend
-  tooling; a Java runtime if required by the pinned OpenAPI Generator.
+- .NET 8 SDK; Node.js 22.22.2 or newer in 22.x, 24.15.0 or newer in 24.x, or 26+
+  with npm; Java 11 or later for the OpenAPI Generator CLI.
 - The planning machine listed only the .NET 11 SDK; install the .NET 8 SDK before
   following this guide.
 - .NET 8 is out of support since 2026-11-10. This no-auth app is for local loopback use;
@@ -18,6 +19,9 @@ The proposed Host project is conditional on resolving the architecture gate in
 ## Setup and run
 
 From the repository root, after implementation and lockfiles/tool manifest exist:
+Host must reference the EF Core 8 Design package and register the context at design
+time, or provide a design-time context factory. The local tool manifest must pin a
+matching `dotnet-ef` 8.x version.
 
 ```powershell
 dotnet restore .\backend\LearningTracker.sln
@@ -61,6 +65,15 @@ tests, OpenAPI/HTTP mismatches, client generation errors, or strict TypeScript e
 Backend tests must cover every HTTP operation and the SQLite migration.
 
 ## End-to-end checks
+
+On a normal application start with an empty database and no initialization record,
+including an existing empty database, verify exactly 3 sample learners and 8 courses,
+all three statuses, at least 2 overdue courses, a course due on that day's UTC date, and
+a learner with no courses. Restart after editing or deleting a sample record and verify
+it is not restored. An existing populated database without an initialization record is
+preserved and permanently skipped, even if its records are later deleted. Sample due
+dates remain fixed after initialization; “due today” applies to the UTC date of the
+initialization.
 
 1. Without signing in, create learner `Alex` with `alex@example.com`; verify it appears
    in the learner list. A case-only duplicate email must produce a visible conflict.

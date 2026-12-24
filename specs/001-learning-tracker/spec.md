@@ -72,8 +72,9 @@ number of overdue courses.
 
 **Why this priority**: The summary is the primary decision-support outcome of the tracker.
 
-**Independent Test**: A learner with known course statuses and due dates produces a summary
-that is calculated with today's UTC date.
+**Independent Test**: An empty database without a previous initialization record receives
+the specified sample data once, and a learner with known course statuses and due dates
+produces a summary calculated with today's UTC date.
 
 **Acceptance Scenarios**:
 
@@ -88,6 +89,16 @@ that is calculated with today's UTC date.
    it is not overdue.
 5. **Given** a learner with 8 courses and 1 marked `Completed`, **When** the summary is viewed,
    **Then** `% complete` is `13%` because `12.5%` rounds away from zero.
+6. **Given** an empty database with no sample-data initialization record, including a
+   previously existing empty database, **When** the application starts, **Then** it contains
+   3 learners and 8 courses, all three statuses, at least 2 overdue courses, a course due on
+   that day's UTC date, and one learner with no courses.
+7. **Given** initialization has completed and a user has changed or deleted sample records,
+   **When** the application restarts, **Then** those changes remain and no sample records
+   are added again.
+8. **Given** a database with existing learner or course records and no initialization
+   record, **When** the application starts, **Then** it preserves those records and skips
+   sample data permanently, even if those records are later deleted.
 
 ### Edge Cases
 
@@ -123,6 +134,14 @@ that is calculated with today's UTC date.
 - **FR-011**: The system MUST NOT require authentication or user accounts.
 - **FR-012**: The system MUST keep learner, course, and summary operations available to all users
   of the application.
+- **FR-013**: On a normal application start with no previous initialization record and no
+  learner or course records, including for a previously existing empty database, the system
+  MUST populate it once with exactly 3 learners and 8 courses spanning all three statuses.
+  At initialization, at least 2 courses MUST be overdue, at least 1 course MUST be due on
+  the current UTC date, and at least 1 learner MUST have no courses. If user records already
+  exist, the system MUST preserve them and record that initialization was skipped. It MUST
+  NOT seed again after initialization or a recorded skip, including after records are edited
+  or deleted. Failed initialization MUST leave no partial sample data and MUST be reported.
 
 ### Key Entities *(include if feature involves data)*
 

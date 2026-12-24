@@ -17,20 +17,19 @@ Source: [Microsoft .NET support policy](https://dotnet.microsoft.com/en-us/platf
 
 ## Layer dependencies
 
-**Candidate**: Keep the four named layer projects independent of one another, and use
+**Decision**: Keep the four named layer projects independent of one another, and use
 a separate Host executable to connect their ports through adapters. Domain has no
 project or framework references. Application services use injected domain and
 persistence ports; Host performs type mapping and dependency registration.
 
-**Rationale**: No named layer references a layer in the prohibited reverse direction,
-while Domain remains framework-independent and endpoints contain no business rules.
-However, the constitution does not explicitly address a Host project that references all
-four layers. Api-owned ports are implemented by Host adapters, which invoke Application
-services. Its acceptability remains an unresolved governance gate, not a proven pass.
+**Rationale**: Constitution v2.0.0 requires independent layer projects and explicitly
+authorizes a Host that references and composes all four. Domain remains independent of
+application frameworks and endpoints contain no business rules. Api-owned ports are
+implemented by Host adapters, which invoke Application services.
 
-**Alternatives considered**: Inward references were rejected by analysis as conflicting
-with the constitution. A literal reference chain would transitively connect Domain to
-ASP.NET Core and EF Core, conflicting with its framework-independence requirement.
+**Alternatives considered**: Direct inter-layer references violate constitution v2.0.0;
+the earlier outward reference chain would also transitively connect Domain to
+ASP.NET Core and EF Core.
 
 ## Contract and generated client
 
@@ -86,3 +85,20 @@ behavior a schema-created in-memory test may miss.
 client-only validation (can be bypassed); unit tests alone (miss HTTP and persistence).
 
 Source: [EF Core SQLite in-memory testing](https://learn.microsoft.com/en-us/ef/core/testing/testing-without-the-database#sqlite-in-memory).
+
+## Host tooling and integration tests
+
+**Decision**: Use matching EF Core 8 packages and `dotnet-ef` 8.x, with the EF Core
+Design package referenced by Host and Infrastructure as the migration target. Register
+the context for design-time creation in Host or provide a design-time factory. Test the
+Host entry point using `WebApplicationFactory`, exposing its `Program` type to tests.
+
+**Rationale**: EF tooling builds the startup project to create the context, while
+integration tests must start the executable that actually composes the layers.
+
+**Alternatives considered**: Running EF tooling with the non-executable Infrastructure
+project as startup; testing Api alone without its Host composition.
+
+Sources: [EF CLI target and startup projects](https://learn.microsoft.com/en-us/ef/core/cli/dotnet#target-project-and-startup-project),
+[EF design-time context creation](https://learn.microsoft.com/en-us/ef/core/cli/dbcontext-creation),
+[ASP.NET Core integration tests](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests).

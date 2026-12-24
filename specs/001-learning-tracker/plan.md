@@ -1,6 +1,6 @@
 # Implementation Plan: Learning Tracker
 
-**Branch**: `001-learning-tracker` (feature identifier; no Git repository is present)
+**Branch**: `001-learning-tracker` | **Feature**: `001-learning-tracker`
 | **Date**: 2026-12-23 | **Spec**: [spec.md](./spec.md)
 
 ## Summary
@@ -16,15 +16,21 @@ counts using the UTC calendar date. No authentication is added.
 **Primary Dependencies**: ASP.NET Core Minimal API (routing and HTTP); EF Core 8 with
 SQLite (persistence and migrations); React 18 (interface); Vite (build and local
 development); Tailwind CSS (styling); TanStack Query (server-state management);
-OpenAPI Generator TypeScript Fetch client (generated typed API access). These are
-mandated by the constitution or needed to meet its contract-first client requirement.
+OpenAPI Generator TypeScript Fetch client (generated typed API access). The matching
+`dotnet-ef` tool and EF Core Design package in Host support design-time migrations.
+These are mandated by the constitution or needed for persistence, development, or
+its contract-first client requirement.
 
 **Storage**: Local SQLite database; EF Core migrations; persist due dates as UTC calendar
-dates without local-time conversion.
+dates without local-time conversion. On a normal start without an initialization record,
+atomically insert the FR-013 sample data and persist initialization state if the database
+is empty, including an already-existing empty database. Otherwise, preserve existing data
+and persist a skipped state. Do not reseed after either outcome.
 
 **Testing**: xUnit and FluentAssertions for domain rules; WebApplicationFactory and
 SQLite for endpoint and persistence integration; Vitest and React Testing Library for
-UI; contract checks against the authoritative OpenAPI document.
+UI; contract checks against the authoritative OpenAPI document. Verify startup and
+request failures are surfaced through structured logs, including initialization failures.
 
 **Target Platform**: Local development on supported .NET and Node.js host platforms;
 modern browsers. Production or internet-facing deployment is outside this feature.
@@ -49,17 +55,16 @@ CRUD and per-learner summaries; 1,000-course correctness fixture.
 
 | Principle | Pre-design | Post-design |
 |-----------|------------|-------------|
-| Spec before code | PASS: numbered requirements and clarification session exist; no implementation in this phase. | PASS: deliverables are limited to planning; implementation follows tasks and analysis. |
-| Layered architecture | BLOCKED: the prior inward project references conflict with the constitution's stated direction. | BLOCKED: the composition-root design below avoids reverse references among the four named layers, but the constitution does not explicitly define a separate composition root. Resolve that governance question and re-run analysis before implementation. |
+| Spec before code | PASS: numbered requirements and clarification session exist; no implementation in this phase. | CONDITIONAL: planning is complete; verify the constitution-required `###-feature-name` branch and pass analysis before implementation. |
+| Layered architecture | PASS: constitution v2.0.0 explicitly requires four independent layer projects and a separate composition Host. | PASS: the Host design below matches those boundaries; architecture tests will verify project references during implementation. |
 | Typed contracts | PASS: authoritative OpenAPI and generated strict TypeScript client planned. | PASS: [OpenAPI](./contracts/openapi.yaml) is the source of truth; contract conformance and client generation are gates. |
 | Simplicity and scope | PASS: mandated stack and no-auth scope retained. | PASS: no extra account, notification, or tenancy features; dependencies justified above. |
 | Testable by default | PASS: unit, endpoint, frontend, build, and test gates planned. | PASS: domain boundaries, all HTTP operations, UI flows, and required build/test commands are included below. |
 
-These are design gates, not claims that code has already passed tests. The composition
-root is a candidate, not an approved exception or a claim of constitutional compliance.
-Implementation remains blocked until its placement is resolved under the unchanged
-constitution. The unsupported runtime risk remains open and does not change the
-explicitly requested target.
+These are design gates, not claims that code has already passed tests. Constitution
+v2.0.0 authorizes the Host composition root. The current branch is `001-learning-tracker`;
+verify the feature branch and pass `/speckit-analyze` before implementation. The
+unsupported runtime risk remains open and does not change the explicitly requested target.
 
 ## Project Structure
 
@@ -87,7 +92,7 @@ backend/
 │   ├── LearningTracker.Application/
 │   ├── LearningTracker.Infrastructure/
 │   ├── LearningTracker.Api/
-│   └── LearningTracker.Host/  # Proposed composition root and executable
+│   └── LearningTracker.Host/  # Composition root and executable
 └── tests/
     ├── LearningTracker.Domain.Tests/
     └── LearningTracker.Api.Tests/
@@ -99,7 +104,7 @@ frontend/
 └── tests/
 ```
 
-**Structure Decision**: The candidate keeps the four named layers separately compiled,
+**Structure Decision**: The design keeps the four named layers separately compiled,
 with no references between them, and gives Domain no project or framework references.
 Api defines transport-facing ports; Application defines use-case, domain-operation and
 persistence ports using framework-independent types; Infrastructure provides EF Core
@@ -109,22 +114,22 @@ ports only; application services orchestrate via ports; domain rules and summary
 calculations remain in Domain. Host adapters map and delegate without business rules.
 The host provides dependency injection, configuration and the injectable UTC clock.
 
-The host's references must be assessed against the constitution's strict layer direction
-before this candidate can be considered compliant. Do not treat the absence of reverse
-references *among the four named projects* as proof that an extra host is permitted.
+Constitution v2.0.0 explicitly permits Host to reference the layers. Host adapters
+must map and delegate only; architecture tests must reject inter-layer references and
+application-framework references from Domain.
 
 ## Numbered Phases
 
 ### Phase 0: Research
 
 [research.md](./research.md) records framework support, contract-first generation,
-UTC dates, testing, and the unresolved composition-root question.
+UTC dates, testing, and the authorized composition-root design.
 
 ### Phase 1: Design and Contracts
 
 [data-model.md](./data-model.md), [OpenAPI contract](./contracts/openapi.yaml), and
 [quickstart.md](./quickstart.md) define persistence invariants, behavior, interface,
-and future validation. The architecture gate above remains blocked.
+and future validation. The composition-root design passes the architecture review.
 
 ### Phase 2: Implementation Preparation
 
@@ -141,8 +146,6 @@ delete cascade, and no-auth access.
 
 ## Complexity Tracking
 
-No exception is asserted. The proposed Host adds composition machinery to connect
-independently compiled layers; whether that extra project conforms to the constitution
-is unresolved. A literal chain of references would transitively expose framework
-dependencies to Domain, while inward references were flagged as a constitution
-violation. Resolve the question before implementation rather than waiving the gate.
+No constitution exception is required. The additional Host and its adapters implement
+constitution v2.0.0's explicit composition requirement; no business logic belongs in
+the Host. A simpler direct layer-reference chain would violate the constitution.
