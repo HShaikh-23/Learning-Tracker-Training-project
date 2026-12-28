@@ -11,9 +11,10 @@ counts using the UTC calendar date. No authentication is added.
 
 ## Technical Context
 
-**Language/Version**: C# 12 / .NET 8; TypeScript 5 in strict mode.
+**Language/Version**: C# 14 / .NET 10; TypeScript 5 in strict mode.
 
-**Primary Dependencies**: ASP.NET Core Minimal API (routing and HTTP); EF Core 8 with
+**Primary Dependencies**: ASP.NET Core 10 Minimal API (routing, HTTP, validation and
+OpenAPI document generation via `Microsoft.AspNetCore.OpenApi`); EF Core 10 with
 SQLite (persistence and migrations); React 18 (interface); Vite (build and local
 development); Tailwind CSS (styling); TanStack Query (server-state management);
 OpenAPI Generator TypeScript Fetch client (generated typed API access). The matching
@@ -42,9 +43,9 @@ summaries for 1,000 courses; no unrequested latency or concurrency target is ass
 
 **Constraints**: No auth, accounts, roles, email delivery, notifications, or
 multi-tenancy. Bind development services to loopback by default; unauthenticated access
-provides no protection on an untrusted network. .NET 8 reached end of support on
-2026-11-10; use is explicitly requested and constitution-mandated, but it no longer
-receives security updates. Do not treat this plan as approval for public deployment.
+provides no protection on an untrusted network. .NET 10 and EF Core 10 are LTS releases
+supported through 2028-11-14; keep their security updates current. Do not treat this plan
+as approval for public deployment.
 
 **Scale/Scope**: One local small-team or individual installation; learner and course
 CRUD and per-learner summaries; 1,000-course correctness fixture.
@@ -56,15 +57,15 @@ CRUD and per-learner summaries; 1,000-course correctness fixture.
 | Principle | Pre-design | Post-design |
 |-----------|------------|-------------|
 | Spec before code | PASS: numbered requirements and clarification session exist; no implementation in this phase. | CONDITIONAL: planning is complete; verify the constitution-required `###-feature-name` branch and pass analysis before implementation. |
-| Layered architecture | PASS: constitution v2.0.0 explicitly requires four independent layer projects and a separate composition Host. | PASS: the Host design below matches those boundaries; architecture tests will verify project references during implementation. |
+| Layered architecture | PASS: constitution v5.0.0 explicitly requires four independent layer projects and a separate composition Host. | PASS: the Host design below matches those boundaries; architecture tests will verify project references during implementation. |
 | Typed contracts | PASS: authoritative OpenAPI and generated strict TypeScript client planned. | PASS: [OpenAPI](./contracts/openapi.yaml) is the source of truth; contract conformance and client generation are gates. |
 | Simplicity and scope | PASS: mandated stack and no-auth scope retained. | PASS: no extra account, notification, or tenancy features; dependencies justified above. |
 | Testable by default | PASS: unit, endpoint, frontend, build, and test gates planned. | PASS: domain boundaries, all HTTP operations, UI flows, and required build/test commands are included below. |
 
 These are design gates, not claims that code has already passed tests. Constitution
-v2.0.0 authorizes the Host composition root. The current branch is `001-learning-tracker`;
+v5.0.0 authorizes the Host composition root. The current branch is `001-learning-tracker`;
 verify the feature branch and pass `/speckit-analyze` before implementation. The
-unsupported runtime risk remains open and does not change the explicitly requested target.
+local-only deployment constraint remains in effect on the supported LTS target.
 
 ## Project Structure
 
@@ -114,7 +115,7 @@ ports only; application services orchestrate via ports; domain rules and summary
 calculations remain in Domain. Host adapters map and delegate without business rules.
 The host provides dependency injection, configuration and the injectable UTC clock.
 
-Constitution v2.0.0 explicitly permits Host to reference the layers. Host adapters
+Constitution v5.0.0 explicitly permits Host to reference the layers. Host adapters
 must map and delegate only; architecture tests must reject inter-layer references and
 application-framework references from Domain.
 
@@ -147,5 +148,5 @@ delete cascade, and no-auth access.
 ## Complexity Tracking
 
 No constitution exception is required. The additional Host and its adapters implement
-constitution v2.0.0's explicit composition requirement; no business logic belongs in
+constitution v5.0.0's explicit composition requirement; no business logic belongs in
 the Host. A simpler direct layer-reference chain would violate the constitution.

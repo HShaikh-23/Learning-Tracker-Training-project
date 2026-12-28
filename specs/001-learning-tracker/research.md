@@ -2,18 +2,18 @@
 
 ## Runtime support
 
-**Decision**: Retain C# 12 / .NET 8, ASP.NET Core 8, and EF Core 8 as explicitly
-requested and required by the constitution. Treat the runtime as an accepted planning
-risk, not as a supported production platform.
+**Decision**: Use C# 14 / .NET 10, ASP.NET Core 10, and EF Core 10 as requested and
+required by constitution v5.0.0.
 
-**Rationale**: Microsoft ended support for .NET 8 on 2026-11-10. It no longer receives
-security updates. Run the application locally on loopback; a supported-runtime upgrade
-and deployment/security review are required before considering public deployment.
+**Rationale**: .NET 10 and EF Core 10 are LTS releases supported through 2028-11-14.
+Run the unauthenticated application locally on loopback; a deployment/security review
+is required before public deployment.
 
-**Alternatives considered**: .NET 10 LTS has a longer support window but conflicts with
-both the user's current request and the constitution; do not silently substitute it.
+**Alternatives considered**: .NET 8 and EF Core 9 are out of support; .NET 9 is also
+out of support. Remaining on them would not meet the requested LTS upgrade.
 
-Source: [Microsoft .NET support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core).
+Sources: [Microsoft .NET support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core),
+[EF Core 10 support and compatibility](https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-10.0/whatsnew).
 
 ## Layer dependencies
 
@@ -22,12 +22,12 @@ a separate Host executable to connect their ports through adapters. Domain has n
 project or framework references. Application services use injected domain and
 persistence ports; Host performs type mapping and dependency registration.
 
-**Rationale**: Constitution v2.0.0 requires independent layer projects and explicitly
+**Rationale**: Constitution v5.0.0 requires independent layer projects and explicitly
 authorizes a Host that references and composes all four. Domain remains independent of
 application frameworks and endpoints contain no business rules. Api-owned ports are
 implemented by Host adapters, which invoke Application services.
 
-**Alternatives considered**: Direct inter-layer references violate constitution v2.0.0;
+**Alternatives considered**: Direct inter-layer references violate constitution v5.0.0;
 the earlier outward reference chain would also transitively connect Domain to
 ASP.NET Core and EF Core.
 
@@ -41,14 +41,14 @@ code must contain neither `any` nor `@ts-ignore` or hand-written untyped fetch w
 If the chosen generator cannot meet the build and contract checks, select a compatible
 generator before implementation rather than weakening the checks.
 
-**Rationale**: ASP.NET Core 8 endpoint metadata typically produces OpenAPI from code;
+**Rationale**: ASP.NET Core endpoint metadata typically produces OpenAPI from code;
 that alone would reverse the constitution's contract-first direction.
 
 **Alternatives considered**: Generate a schema from routes (code-first); hand-write
 client wrappers (not a generated client); generate controller stubs (conflicts with
 Minimal APIs).
 
-Sources: [ASP.NET Core OpenAPI overview](https://learn.microsoft.com/en-us/previous-versions/aspnet/core/fundamentals/openapi/overview?view=aspnetcore-8.0),
+Sources: [ASP.NET Core OpenAPI overview](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/overview?view=aspnetcore-10.0),
 [TypeScript Fetch generator](https://openapi-generator.tech/docs/generators/typescript-fetch/).
 
 ## Date, summary, and persistence
@@ -88,7 +88,7 @@ Source: [EF Core SQLite in-memory testing](https://learn.microsoft.com/en-us/ef/
 
 ## Host tooling and integration tests
 
-**Decision**: Use matching EF Core 8 packages and `dotnet-ef` 8.x, with the EF Core
+**Decision**: Use matching EF Core 10 packages and `dotnet-ef` 10.x, with the EF Core
 Design package referenced by Host and Infrastructure as the migration target. Register
 the context for design-time creation in Host or provide a design-time factory. Test the
 Host entry point using `WebApplicationFactory`, exposing its `Program` type to tests.

@@ -1,12 +1,3 @@
-<!--
-Sync Impact Report:
-- Version change: 2.0.0 -> 3.0.0
-- Modified constraints: Platform & Data Constraints (EF Core 8 -> EF Core 9)
-- Added sections: none
-- Removed sections: none
-- Deferred TODOs: align the feature plan, tooling, and implementation with EF Core 9
--->
-
 # Learning Tracker Constitution
 
 ## Core Principles
@@ -55,7 +46,7 @@ prohibited; failures surface through structured logs.
 
 ## Platform & Data Constraints
 
-**Backend:** C# 12 / .NET 8 (LTS), ASP.NET Core Minimal API, EF Core 9, SQLite (dev).
+**Backend:** C# 14 / .NET 10 (LTS), ASP.NET Core 10 Minimal API, EF Core 10, SQLite (dev).
 **Frontend:** React 18, TypeScript 5 (strict), Vite, Tailwind CSS, TanStack Query.
 **Testing:** xUnit + FluentAssertions + `WebApplicationFactory`; Vitest + React Testing Library.
 **Dates:** stored as UTC; "overdue" is computed server-side against UTC today so browser
@@ -87,9 +78,11 @@ redefined principle, MINOR for a new principle or section, PATCH for clarificati
 a dated entry in the Version History. All feature plans and pull requests must verify
 compliance with the principles above before merge.
 
-**Version**: 3.0.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-24
+**Version**: 5.0.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-25
 
 ### Version History
+- 5.0.0 (2026-12-25): Upgraded the platform requirement to .NET 10 and EF Core 10.
+- 4.0.0 (2026-12-25): Replaced the .NET 8 platform requirement with .NET 9 and ASP.NET Core 9.
 - 3.0.0 (2026-12-24): Replaced the EF Core 8 platform requirement with EF Core 9.
 - 2.0.0 (2026-12-24): Redefined layer dependencies and authorized a separate composition host.
 - 1.0.0 (2026-12-23): Initial ratification for the Learning Tracker greenfield mini app.
