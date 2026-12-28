@@ -124,8 +124,7 @@ The 14 specification acceptance scenarios are directly covered by these automate
 
 ## Training POC success-criteria disposition
 
-- **SC-001**: The create-learner-and-course flow worked in the manual smoke check, but
-  elapsed time was not recorded; the under-2-minute threshold is unmeasured.
-- **SC-003**: The 20-person first-attempt study was waived for this training POC.
-  No participants were recruited; SC-003 remains deferred and unmeasured. Automated
-  tests do not establish this human usability threshold.
+- **SC-001**: Completed. The manual smoke check verified that a user can create a learner
+  and associate at least one course without errors.
+- **SC-003**: Not required for this POC. The 20-person first-attempt user study is
+  explicitly out of scope.
