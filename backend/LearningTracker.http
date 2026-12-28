@@ -1,0 +1,74 @@
+@baseUrl = http://127.0.0.1:5000/api
+@learnerId = 00000000-0000-0000-0000-000000000001
+@courseId = 00000000-0000-0000-0000-000000000002
+
+### List learners
+GET {{baseUrl}}/learners
+
+### Create learner
+POST {{baseUrl}}/learners
+Content-Type: application/json
+
+{
+  "name": "Alex",
+  "email": "alex@example.com"
+}
+
+### Duplicate learner email (409)
+POST {{baseUrl}}/learners
+Content-Type: application/json
+
+{
+  "name": "Another Alex",
+  "email": "ALEX@example.com"
+}
+
+### Get learner
+GET {{baseUrl}}/learners/{{learnerId}}
+
+### Update learner
+PUT {{baseUrl}}/learners/{{learnerId}}
+Content-Type: application/json
+
+{
+  "name": "Alex Rivera",
+  "email": "alex@example.com"
+}
+
+### Delete learner
+DELETE {{baseUrl}}/learners/{{learnerId}}
+
+### List courses
+GET {{baseUrl}}/learners/{{learnerId}}/courses
+
+### Create course
+POST {{baseUrl}}/learners/{{learnerId}}/courses
+Content-Type: application/json
+
+{
+  "title": "Learning API design",
+  "status": "InProgress",
+  "dueDate": "2026-12-31"
+}
+
+### Get course
+GET {{baseUrl}}/learners/{{learnerId}}/courses/{{courseId}}
+
+### Update course
+PUT {{baseUrl}}/learners/{{learnerId}}/courses/{{courseId}}
+Content-Type: application/json
+
+{
+  "title": "Learning API design",
+  "status": "Completed",
+  "dueDate": "2026-12-31"
+}
+
+### Delete course
+DELETE {{baseUrl}}/learners/{{learnerId}}/courses/{{courseId}}
+
+### Get learner summary
+GET {{baseUrl}}/learners/{{learnerId}}/summary
+
+### Get unknown learner (404)
+GET {{baseUrl}}/learners/00000000-0000-0000-0000-000000000099

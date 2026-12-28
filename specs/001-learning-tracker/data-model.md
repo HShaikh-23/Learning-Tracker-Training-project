@@ -49,3 +49,14 @@ store the ISO date as text. Use a unique normalized-email index, a required cour
 foreign key and cascading learner deletion. Validate incoming fields on every write;
 the database remains the final authority for uniqueness under concurrent requests.
 Use migrations and test them against a fresh SQLite database.
+
+## Initial sample data
+
+After migrations, a normal application start with no initialization record seeds an empty
+database, including an already-existing empty database. Insert the FR-013 sample data
+and a durable completed state in one transaction. If existing learner or course records
+are found, preserve them and durably record a skipped state instead. A completed or skipped
+state prevents later seeding, even if all user records are deleted. Resolve today's UTC
+calendar date once for the sample due dates. Initialization failures roll back and are
+surfaced through structured logs; retries remain possible. Design-time migration commands
+must not insert sample data or mark initialization complete or skipped.
